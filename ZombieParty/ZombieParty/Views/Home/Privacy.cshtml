@@ -1,6 +1,8 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@* S24 Labo 1 - PARTIE 2 : Récupère le titre de l'onglet préparé par HomeController (ViewBag) *@
+@{
+    ViewData["Title"] = ViewBag.Title;
 }
-<h1>@ViewData["Title"]</h1>
+@* Textes traduits depuis Resources/Views.Home.Privacy.(en|fr).resx *@
+<h1>@Locals["PrivacyTitle"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<p>@Locals["PrivacyDescription"]</p>

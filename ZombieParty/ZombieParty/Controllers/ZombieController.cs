@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using ZombieParty.Models;
 using ZombieParty.Models.Data;
 using ZombieParty.Utility;
@@ -12,15 +13,19 @@ namespace ZombieParty.Controllers
     {
         private ZombiePartyDbContext _baseDonnees { get; set; }
         private readonly IWebHostEnvironment _webHostEnvironment;
+        // S24 Labo 1 - PARTIE 5 : Localizer injecté pour traduire les titres et messages TempData
+        private readonly IStringLocalizer<ZombieController> _localizer;
 
-        public ZombieController(ZombiePartyDbContext baseDonnees, IWebHostEnvironment webHostEnvironment)
+        public ZombieController(ZombiePartyDbContext baseDonnees, IWebHostEnvironment webHostEnvironment, IStringLocalizer<ZombieController> localizer)
         {
             _baseDonnees = baseDonnees;
             _webHostEnvironment = webHostEnvironment;
+            _localizer = localizer;
         }
 
         public async Task<IActionResult> Index()
         {
+            ViewData["Title"] = _localizer["IndexTitle"].Value;
             List<Zombie> zombiesList = await _baseDonnees.Zombies.OrderBy(z => z.Name).Include(z => z.ZombieType).ToListAsync();
 
             return View(zombiesList);
@@ -28,6 +33,7 @@ namespace ZombieParty.Controllers
 
         public async Task<IActionResult> StrongestZombies()
         {
+            ViewData["Title"] = _localizer["StrongestTitle"].Value;
             List<Zombie> zombiesList = await _baseDonnees.Zombies.Where(z => z.Point >= 8).OrderBy(z => z.Name).Include(z => z.ZombieType).ToListAsync();
 
             return View(zombiesList);
@@ -35,6 +41,7 @@ namespace ZombieParty.Controllers
 
         public async Task<IActionResult> Delete(int id)
         {
+            ViewData["Title"] = _localizer["DeleteTitle"].Value;
             Zombie? zombie = await _baseDonnees.Zombies.Include(z => z.ZombieType).FirstOrDefaultAsync(z => z.Id == id);
             if (zombie == null)
             {
@@ -56,12 +63,14 @@ namespace ZombieParty.Controllers
 
             _baseDonnees.Zombies.Remove(zombie);
             await _baseDonnees.SaveChangesAsync();
-            TempData[AppConstants.Success] = $"Zombie {zombie.Name} terminated";
+            // .Value requis pour sérialiser le message traduit dans TempData
+            TempData[AppConstants.Success] = _localizer["TerminatedSuccess", zombie.Name].Value;
             return RedirectToAction("Index");
         }
 
         public async Task<IActionResult> Edit(int id)
         {
+            ViewData["Title"] = _localizer["EditTitle"].Value;
             ZombieVM zombieVM = new ZombieVM();
             zombieVM.Zombie = await _baseDonnees.Zombies.FindAsync(id);
             zombieVM.ZombieTypeSelectList = _baseDonnees.ZombieTypes.Select(t => new SelectListItem
@@ -77,38 +86,38 @@ namespace ZombieParty.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(ZombieVM zombieVM)
         {
-            //Si le modèle est valide le zombie est modifié et nous sommes redirigé vers index.
+            // Si le modèle est valide, le zombie est modifié et nous sommes redirigés vers Index
             if (ModelState.IsValid)
             {
-                string webRootPath = _webHostEnvironment.WebRootPath; //Chemin des images de zombies
-                var files = HttpContext.Request.Form.Files; //nouvelle image récupérée
+                string webRootPath = _webHostEnvironment.WebRootPath; // Chemin des images de zombies
+                var files = HttpContext.Request.Form.Files; // Nouvelle image récupérée
 
                 if (files.Count > 0)
                 {
-                    // Nom fichier généré, unique        
+                    // Nom de fichier généré, unique
                     string fileName = Guid.NewGuid().ToString();
-                    // chemin pour les images du zombie
+                    // Chemin pour les images du zombie
                     var uploads = Path.Combine(webRootPath, AppConstants.ImagePathZombies);
-                    // extraire l'extention du fichier
+                    // Extraire l'extension du fichier
                     var extenstion = Path.GetExtension(files[0].FileName);
 
-                    // Create un cannal pour transférer le fichier 
+                    // Créer un canal pour transférer le fichier
                     using (var filesStreams = new FileStream(Path.Combine(uploads, fileName + extenstion), FileMode.Create))
                     {
                         files[0].CopyTo(filesStreams);
                     }
 
-                    // Composer le nom du fichier avec son extension qui sera enregister dans la BD
-                    // avec le path relatif à partir du Root
-                    // sans le path relatif (le path devra être ajouté dans la View)
+                    // Nom du fichier avec son extension enregistré en BD
                     zombieVM.Zombie.Image = fileName + extenstion;
                 }
 
                 _baseDonnees.Zombies.Update(zombieVM.Zombie);
                 await _baseDonnees.SaveChangesAsync();
-                TempData[AppConstants.Success] = $"Zombie {zombieVM.Zombie.Name} has been modified";
+                TempData[AppConstants.Success] = _localizer["ModifiedSuccess", zombieVM.Zombie.Name].Value;
                 return this.RedirectToAction("Index");
             }
+
+            ViewData["Title"] = _localizer["EditTitle"].Value;
             zombieVM.ZombieTypeSelectList = _baseDonnees.ZombieTypes.Select(t => new SelectListItem
             {
                 Text = t.TypeName,
@@ -120,6 +129,7 @@ namespace ZombieParty.Controllers
 
         public IActionResult Create()
         {
+            ViewData["Title"] = _localizer["CreateTitle"].Value;
             ZombieVM zombieVM = new ZombieVM();
             zombieVM.ZombieTypeSelectList = _baseDonnees.ZombieTypes.Select(t => new SelectListItem
             {
@@ -134,38 +144,38 @@ namespace ZombieParty.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ZombieVM zombieVM)
         {
-            //Si le modèle est valide le zombie est ajouté et nous sommes redirigé vers index.
+            // Si le modèle est valide, le zombie est ajouté et nous sommes redirigés vers Index
             if (ModelState.IsValid)
             {
-                string webRootPath = _webHostEnvironment.WebRootPath; //Chemin des images de zombies
-                var files = HttpContext.Request.Form.Files; //nouvelle image récupérée
+                string webRootPath = _webHostEnvironment.WebRootPath; // Chemin des images de zombies
+                var files = HttpContext.Request.Form.Files; // Nouvelle image récupérée
 
                 if (files.Count > 0)
                 {
-                    // Nom fichier généré, unique        
+                    // Nom de fichier généré, unique
                     string fileName = Guid.NewGuid().ToString();
-                    // chemin pour les images du zombie
+                    // Chemin pour les images du zombie
                     var uploads = Path.Combine(webRootPath, AppConstants.ImagePathZombies);
-                    // extraire l'extention du fichier
+                    // Extraire l'extension du fichier
                     var extenstion = Path.GetExtension(files[0].FileName);
 
-                    // Create un cannal pour transférer le fichier 
+                    // Créer un canal pour transférer le fichier
                     using (var filesStreams = new FileStream(Path.Combine(uploads, fileName + extenstion), FileMode.Create))
                     {
                         files[0].CopyTo(filesStreams);
                     }
 
-                    // Composer le nom du fichier avec son extension qui sera enregister dans la BD
-                    // avec le path relatif à partir du Root
-                    // sans le path relatif (le path devra être ajouté dans la View)
+                    // Nom du fichier avec son extension enregistré en BD
                     zombieVM.Zombie.Image = fileName + extenstion;
                 }
 
                 await _baseDonnees.Zombies.AddAsync(zombieVM.Zombie);
                 await _baseDonnees.SaveChangesAsync();
-                TempData[AppConstants.Success] = $"Zombie {zombieVM.Zombie.Name} added";
+                TempData[AppConstants.Success] = _localizer["AddedSuccess", zombieVM.Zombie.Name].Value;
                 return this.RedirectToAction("Index");
             }
+
+            ViewData["Title"] = _localizer["CreateTitle"].Value;
             zombieVM.ZombieTypeSelectList = _baseDonnees.ZombieTypes.Select(t => new SelectListItem
             {
                 Text = t.TypeName,

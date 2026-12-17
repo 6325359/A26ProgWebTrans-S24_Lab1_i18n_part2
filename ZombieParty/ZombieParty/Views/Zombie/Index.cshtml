@@ -1,13 +1,15 @@
-﻿@model IEnumerable<Zombie>
+@model IEnumerable<Zombie>
 
+@* S24 Labo 1 - PARTIE 5 : Vue Zombie/Index traduite via Views.Zombie.Index.(en|fr).resx
+   Le titre ViewData["Title"] est défini dans ZombieController.Index() *@
 <div class="container p-3">
     <div class="row pt-4">
         <div class="col-10">
-            <h2 class="text-primary">Zombie</h2>
+            <h2 class="text-primary">@Locals["Title"]</h2>
         </div>
         <div class="col-2 text-right">
             <a asp-action="Create" class="btn btn-success">
-                <i class="fas fa-plus-square"></i>&nbsp;Create New Zombie
+                <i class="fas fa-plus-square"></i>&nbsp;@Locals["New"]
             </a>
         </div>
     </div>
@@ -15,7 +17,7 @@
     <div class="row">
         @foreach (var item in Model)
         {
-            <partial name="_ZombieCard" model="item"/>
+            <partial name="_ZombieCard" model="item" />
         }
     </div>
 </div>

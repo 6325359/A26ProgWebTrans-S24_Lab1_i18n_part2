@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using ZombieParty.Models;
 using ZombieParty.Models.Data;
 using ZombieParty.Utility;
@@ -11,14 +11,18 @@ namespace ZombieParty.Controllers
     public class ZombieTypeController : Controller
     {
         private ZombiePartyDbContext _baseDonnees { get; set; }
+        // S24 Labo 1 - PARTIE 3 : Localizer injecté pour traduire les titres et messages TempData
+        private readonly IStringLocalizer<ZombieTypeController> _localizer;
 
-        public ZombieTypeController(ZombiePartyDbContext baseDonnees)
+        public ZombieTypeController(ZombiePartyDbContext baseDonnees, IStringLocalizer<ZombieTypeController> localizer)
         {
             _baseDonnees = baseDonnees;
+            _localizer = localizer;
         }
 
         public async Task<IActionResult> Index()
         {
+            ViewData["Title"] = _localizer["IndexTitle"].Value;
             List<ZombieType> zombieTypesList = await _baseDonnees.ZombieTypes.ToListAsync();
 
             return View(zombieTypesList);
@@ -26,6 +30,7 @@ namespace ZombieParty.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
+            ViewData["Title"] = _localizer["DetailsTitle"].Value;
             var zombies = _baseDonnees.Zombies.Where(z => z.ZombieTypeId == id);
 
             ZombieTypeVM zombieTypeVM = new()
@@ -40,35 +45,36 @@ namespace ZombieParty.Controllers
             return View(zombieTypeVM);
         }
 
-
-        //GET CREATE
+        // GET CREATE
         public IActionResult Create()
         {
-            //ici pas grand intérêt à la mettre async
+            ViewData["Title"] = _localizer["CreateTitle"].Value;
             return View();
         }
 
-        //POST
+        // POST CREATE
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ZombieType zombieType)
         {
             if (ModelState.IsValid)
             {
-                // Ajouter à la BD
-               await  _baseDonnees.ZombieTypes.AddAsync(zombieType);
+                await _baseDonnees.ZombieTypes.AddAsync(zombieType);
                 _baseDonnees.SaveChanges();
-                TempData[AppConstants.Success] = $"{zombieType.TypeName} zombie type added";
+                // .Value est obligatoire pour stocker une chaîne simple dans TempData
+                TempData[AppConstants.Success] = _localizer["AddedSuccess", zombieType.TypeName].Value;
                 return this.RedirectToAction("Index");
             }
 
+            ViewData["Title"] = _localizer["CreateTitle"].Value;
             return this.View(zombieType);
         }
 
         public async Task<IActionResult> Edit(int id)
         {
+            ViewData["Title"] = _localizer["EditTitle"].Value;
             ZombieType? zombieType = await _baseDonnees.ZombieTypes.FindAsync(id);
-            
+
             return View(zombieType);
         }
 
@@ -79,16 +85,18 @@ namespace ZombieParty.Controllers
             if (ModelState.IsValid)
             {
                 _baseDonnees.ZombieTypes.Update(zombieType);
-               await _baseDonnees.SaveChangesAsync();
-                TempData[AppConstants.Success] = $"ZombieType {zombieType.TypeName} has been modified";
+                await _baseDonnees.SaveChangesAsync();
+                TempData[AppConstants.Success] = _localizer["ModifiedSuccess", zombieType.TypeName].Value;
                 return this.RedirectToAction("Index");
             }
 
+            ViewData["Title"] = _localizer["EditTitle"].Value;
             return View(zombieType);
         }
 
         public async Task<IActionResult> Delete(int id)
         {
+            ViewData["Title"] = _localizer["DeleteTitle"].Value;
             ZombieType? zombieType = await _baseDonnees.ZombieTypes.FindAsync(id);
             if (zombieType == null)
             {
@@ -109,8 +117,8 @@ namespace ZombieParty.Controllers
             }
 
             _baseDonnees.ZombieTypes.Remove(zombieType);
-             await _baseDonnees.SaveChangesAsync();
-            TempData[AppConstants.Success] = $"ZombieType {zombieType.TypeName} has been removed";
+            await _baseDonnees.SaveChangesAsync();
+            TempData[AppConstants.Success] = _localizer["RemovedSuccess", zombieType.TypeName].Value;
             return RedirectToAction("Index");
         }
     }

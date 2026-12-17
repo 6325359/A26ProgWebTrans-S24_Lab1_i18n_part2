@@ -1,7 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
-using System.ComponentModel;
 
 namespace ZombieParty.Models
 {
@@ -9,19 +8,21 @@ namespace ZombieParty.Models
     {
         public int Id { get; set; }
 
-        [DisplayName("Name")]
+        // S24 Labo 1 : Remplacé [DisplayName] par [Display(Name = "...")] en conservant
+        // les clés existantes de Models.Zombie.(en|fr).resx (ex. ForceLevel)
+        [Display(Name = "Name")]
         [StringLength(20, MinimumLength = 5)]
         public string Name { get; set; }
 
-        [DisplayName("ShortDesc")]
+        [Display(Name = "ShortDesc")]
         [StringLength(255)]
         public string ShortDesc { get; set; }
 
-        [DisplayName("Point")]
+        [Display(Name = "Point")]
         [Range(1, 20, ErrorMessage = "ValidationRange")]
         public int Point { get; set; }
 
-        [DisplayName("ForceLevel")]
+        [Display(Name = "ForceLevel")]
         public int Force { get; set; }
 
         [Display(Name = "Image")]
@@ -33,11 +34,11 @@ namespace ZombieParty.Models
         [Display(Name = "ZombieType")]
         [ForeignKey("ZombieType")]
         public int ZombieTypeId { get; set; }
-        [ValidateNever] 
+        [ValidateNever]
         public virtual ZombieType? ZombieType { get; set; }
 
         [Display(Name = "HuntingLogs")]
-        [ValidateNever] 
+        [ValidateNever]
         public virtual List<HuntingLog> HuntingLogs { get; set; }
     }
 }

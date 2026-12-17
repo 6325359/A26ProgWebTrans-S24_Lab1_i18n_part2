@@ -1,11 +1,11 @@
-﻿@model Zombie
-
+@model Zombie
+@* S24 Labo 1 - PARTIE 5 : Vue partielle _ZombieCard traduite via Views.Shared._ZombieCard.(en|fr).resx *@
 <div class="col-lg-4 col-md-6 pb-4">
     <div class="card border-primary rounded shadow-sm" style="background: url('/images/imagesLayout/fond.png');">
         <div class="card-body px-3 pt-3 pb-1 row">
             <p class="card-title text-center text-warning h5"><b>@Model.Name</b></p>
         </div>
-        <img class="card-img-top img-fluid d-block mx-auto mb-3" src="@AppConstants.ImagePathZombies@(string.IsNullOrWhiteSpace(Model.Image) ? AppConstants.ImageGeneric : Model.Image)" alt="Zombie photo" style="width:85%">
+        <img class="card-img-top img-fluid d-block mx-auto mb-3" src="@AppConstants.ImagePathZombies@(string.IsNullOrWhiteSpace(Model.Image) ? AppConstants.ImageGeneric : Model.Image)" alt="@Locals["ZombiePhotoAlt"]" style="width:85%">
         <div class="card-body p-1 px-3 row">
             <div class="col-6" style="padding-left:25px;">
                 <span class="badge p-2 border w-100 btn-dark">@Model.ZombieType?.TypeName</span>
@@ -14,14 +14,14 @@
                 <span class="badge p-2 border w-100 btn-primary">@Model.Force</span>
             </div>
             <div style="padding-left:25px;">
-                <p class="text-white">Points: <span><b class="">@Model.Point</b></span></p>
+                <p class="text-white">@Locals["Points"]: <span><b class="">@Model.Point</b></span></p>
             </div>
         </div>
         <a class="p-2 border w-100 btn btn-warning px-3">
-            <i class="fa-solid fa-pen-to-square"></i>&nbsp;Show Detail Card
+            <i class="fa-solid fa-pen-to-square"></i>&nbsp;@Locals["Details"]
         </a>
         <a class="p-2 border w-100 btn btn-info px-3" asp-controller="Zombie" asp-action="Edit" asp-route-Id="@Model.Id">
-            <i class="fa-solid fa-pen-to-square"></i>&nbsp;Edit
+            <i class="fa-solid fa-pen-to-square"></i>&nbsp;@Locals["Edit"]
         </a>
         <hr />
     </div>

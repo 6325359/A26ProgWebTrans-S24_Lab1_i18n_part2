@@ -1,2 +1,63 @@
-﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+@* =====================================================================
+   S24 Labo 1 - PARTIE 4 : Validation client avec support régional (Globalize + CLDR)
+   Permet à jQuery Validation d'accepter les formats numériques (virgule en fr-CA,
+   point en en-US) et les formats de dates correspondant à la culture active.
+   ===================================================================== *@
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+<!-- Scripts CLDR (données régionales requises par Globalize) -->
+<script src="~/lib/cldrjs/cldr.js"></script>
+<script src="~/lib/cldrjs/cldr/event.js"></script>
+<script src="~/lib/cldrjs/cldr/supplemental.js"></script>
+
+<!-- Scripts Globalize (analyse et formatage des nombres et des dates) -->
+<script src="~/lib/globalize/globalize.js"></script>
+<script src="~/lib/globalize/globalize/number.js"></script>
+<script src="~/lib/globalize/globalize/date.js"></script>
+
+<!-- Extension qui relie jQuery Validation à Globalize -->
+<script src="~/lib/jquery-validation-globalize/jquery.validate.globalize.js"></script>
+
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostingEnvironment
+@{
+    // Détermine quel dossier CLDR correspond le mieux à la culture active (ex. fr-CA -> fr, en-US -> en)
+    string GetDefaultLocale()
+    {
+        var currentCulture = System.Globalization.CultureInfo.CurrentCulture;
+        var cultureToUse = "en"; // Culture régionale par défaut
+
+        // Path.Combine garantit un chemin valide autant sous Windows que Linux/macOS
+        var exactPath = System.IO.Path.Combine(HostingEnvironment.WebRootPath, "lib", "cldr-data", "main", currentCulture.Name);
+        var langPath = System.IO.Path.Combine(HostingEnvironment.WebRootPath, "lib", "cldr-data", "main", currentCulture.TwoLetterISOLanguageName);
+
+        if (System.IO.Directory.Exists(exactPath))
+            cultureToUse = currentCulture.Name;
+        else if (System.IO.Directory.Exists(langPath))
+            cultureToUse = currentCulture.TwoLetterISOLanguageName;
+
+        return cultureToUse;
+    }
+}
+<script type="text/javascript">
+    // Culture choisie côté serveur (ex. "fr" ou "en")
+    var culture = "@GetDefaultLocale()";
+
+    // Charge les fichiers JSON CLDR nécessaires puis active la locale dans Globalize
+    $.when(
+        $.get("/lib/cldr-data/supplemental/likelySubtags.json"),
+        $.get("/lib/cldr-data/main/" + culture + "/numbers.json"),
+        $.get("/lib/cldr-data/supplemental/numberingSystems.json"),
+        $.get("/lib/cldr-data/main/" + culture + "/ca-gregorian.json"),
+        $.get("/lib/cldr-data/main/" + culture + "/timeZoneNames.json"),
+        $.get("/lib/cldr-data/supplemental/timeData.json"),
+        $.get("/lib/cldr-data/supplemental/weekData.json")
+    ).then(function () {
+        // Normalise les réponses $.get pour ne garder que le JSON (sans le statut HTTP)
+        return [].slice.apply(arguments, [0]).map(function (result) {
+            return result[0];
+        });
+    }).then(Globalize.load).then(function () {
+        Globalize.locale(culture);
+    });
+</script>

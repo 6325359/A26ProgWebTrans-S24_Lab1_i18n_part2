@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using System.Diagnostics;
@@ -9,6 +9,7 @@ namespace ZombieParty.Controllers
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        // Localizer déjà injecté au laboratoire S23
         private readonly IStringLocalizer<HomeController> _localizer;
 
         public HomeController(ILogger<HomeController> logger, IStringLocalizer<HomeController> localizer)
@@ -17,13 +18,18 @@ namespace ZombieParty.Controllers
             _localizer = localizer;
         }
 
+        // S24 Labo 1 - PARTIE 2 : Passe le titre traduit de Home/Index via ViewData
+        // (.Value retourne un string simple pour éviter tout souci de sérialisation)
         public IActionResult Index()
         {
+            ViewData["Title"] = _localizer["HomeIndexTitle"].Value;
             return View();
         }
 
+        // S24 Labo 1 - PARTIE 2 : Passe le titre traduit de Home/Privacy via ViewBag
         public IActionResult Privacy()
         {
+            ViewBag.Title = _localizer["PrivacyTitle"].Value;
             return View();
         }
 
@@ -47,6 +53,5 @@ namespace ZombieParty.Controllers
 
             return LocalRedirect(returnUrl);
         }
-
     }
 }

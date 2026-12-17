@@ -1,9 +1,8 @@
-﻿@model ZombieVM
-@{
-    ViewData["Title"] = "Edit";
-}
-<h1>Edit</h1>
-<h4>Zombie</h4>
+@model ZombieVM
+@* S24 Labo 1 - PARTIE 5 : Vue Zombie/Edit traduite via Views.Zombie.Edit.(en|fr).resx
+   Le titre ViewData["Title"] est défini dans ZombieController.Edit() *@
+<h1>@Locals["Title"]</h1>
+<h4>@Locals["ZombieLabel"]</h4>
 <hr />
 <form asp-action="Edit" enctype="multipart/form-data">
     <div class="row px-2 mx-2 backgroundWhite border">
@@ -65,7 +64,8 @@
                 </div>
                 <div class="col-8">
                     <select class="form-control form-select" asp-for="@Model.Zombie.ZombieTypeId" asp-items="@Model.ZombieTypeSelectList">
-                        <option disabled selected>--Select Zombie Type--</option>
+                        @* Option par défaut traduite *@
+                        <option disabled selected>@Locals["SelectZombieType"]</option>
                     </select>
                     <span asp-validation-for="@Model.Zombie.ZombieTypeId" class="text-danger"></span>
                 </div>
@@ -74,10 +74,10 @@
             <div class="row form-group">
                 <div class="col-8 offset-4 row">
                     <div class="col">
-                        <button type="submit" value="Edit" class="btn btn-info w-100" asp-route-Id="@Model.Zombie.Id"><i class="fa-solid fa-pen-to-square"></i>&nbsp;Edit</button>
+                        <button type="submit" value="Edit" class="btn btn-info w-100" asp-route-Id="@Model.Zombie.Id"><i class="fa-solid fa-pen-to-square"></i>&nbsp;@Locals["Edit"]</button>
                     </div>
                     <div class="col">
-                        <a class="btn btn-secondary w-100" asp-action="Index"><i class="fa-solid fa-circle-arrow-left"></i>&nbsp;Back to List</a>
+                        <a class="btn btn-secondary w-100" asp-action="Index"><i class="fa-solid fa-circle-arrow-left"></i>&nbsp;@Locals["BackToList"]</a>
                     </div>
                 </div>
             </div>
@@ -95,5 +95,4 @@
     <script>
         $(document).ready(function () { $('.summernote').summernote(); });
     </script>
- }
-
+}

@@ -1,7 +1,9 @@
-﻿@using ZombieParty
+@using ZombieParty
 @using ZombieParty.Models
 @using ZombieParty.ViewModels
 @using ZombieParty.Utility
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers.Localization
 @using Microsoft.AspNetCore.Mvc.Localization
+@* S24 Labo 1 - PARTIE 1 : Injecte IViewLocalizer sous le nom "Locals" pour traduire toutes les vues *@
+@inject IViewLocalizer Locals
